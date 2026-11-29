@@ -46,6 +46,17 @@ If APIs fail or a chain (e.g. Robinhood 4663) is sparse, a deterministic synthet
 
 Paste additional CAs for Solana, Ethereum, Base, or Robinhood 4663.
 
+## Paper HYPE short
+
+A one-shot **paper** short on Hyperliquid HYPE, separate from the MCCAT / CCAT / LOOPS sniper:
+
+- Live mark from `https://api.hyperliquid.xyz/info` (`metaAndAssetCtxs`, coin `HYPE`)
+- Fixed size: 0.04 HYPE, 1x isolated paper margin, stop-loss $67.00, take-profit $63.50
+- A price tick closes the position at those levels and records a paper fill in `localStorage`
+- Always `mode: 'paper'`. No live order, no funds, no private keys.
+
+See `docs/hyperliquid-live-backend-plan.md` for a plan-only note on a future live backend (not implemented).
+
 ## Polymarket
 
 - Markets: `https://gamma-api.polymarket.com`

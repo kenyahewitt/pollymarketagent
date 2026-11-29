@@ -5,9 +5,11 @@ import { Header } from './components/Header';
 import { PolymarketPanel } from './components/PolymarketPanel';
 import { SniperControls } from './components/SniperControls';
 import { TradeLog } from './components/TradeLog';
+import { HypeShortCard } from './components/HypeShortCard';
 import { WatchlistPanel } from './components/WatchlistPanel';
 import { useSniper } from './hooks/useSniper';
 import { useWallet } from './hooks/useWallet';
+import { useHypePaperShort } from './hooks/useHypePaperShort';
 import { useWatchlist } from './hooks/useWatchlist';
 import { getOrCreateAgentWallet } from './lib/agentWallet';
 
@@ -16,6 +18,7 @@ export default function App() {
   const { wallet, connectEvm, connectSolana, disconnect } = useWallet();
   const { watchlist, addToken, removeToken } = useWatchlist();
   const sniper = useSniper(watchlist);
+  const hype = useHypePaperShort();
   const agent = useMemo(() => getOrCreateAgentWallet(), []);
 
   const connected = !!(wallet.evmAddress || wallet.solanaAddress);
@@ -37,6 +40,19 @@ export default function App() {
       {mode === 'sniper' ? (
         <div className="stack" style={{ gap: '1rem' }}>
           <FlowSteps connected={connected} funded={funded} active={sniper.state.active} />
+
+          <HypeShortCard
+            markUsd={hype.markUsd}
+            change24hPct={hype.state.lastChange24hPct}
+            funding={hype.state.lastFunding}
+            lastTickAt={hype.state.lastTickAt}
+            lastError={hype.state.lastError}
+            position={hype.position}
+            unrealizedPnlUsd={hype.unrealizedPnlUsd}
+            fills={hype.state.fills}
+            onOpen={hype.openShort}
+            onClose={hype.closeShort}
+          />
 
           <div className="grid-2">
             <section className="panel panel-pad stack">

@@ -11,6 +11,8 @@ export const GAMMA_API =
   import.meta.env.VITE_GAMMA_API || 'https://gamma-api.polymarket.com';
 export const CLOB_API =
   import.meta.env.VITE_CLOB_API || 'https://clob.polymarket.com';
+export const HYPERLIQUID_INFO_API =
+  import.meta.env.VITE_HYPERLIQUID_INFO_API || 'https://api.hyperliquid.xyz/info';
 
 /** Hard rate limit: max 20 trades per 15 minutes */
 export const MAX_TRADES = 20;
@@ -72,6 +74,7 @@ export const STORAGE_KEYS = {
   sniper: 'pma_sniper_v1',
   config: 'pma_config_v1',
   agent: 'pma_agent_v1',
+  hypeShort: 'pma_hype_short_v1',
 } as const;
 
 export const LIVE_MODE_NOTE =
@@ -82,3 +85,15 @@ export const LIVE_AGENT_DEPOSITS = {
   evm: '0xe32e038ee1CaDEFf02aEa9b07514C96C8B50B6D4',
   solana: 'of15UnUnsriKG1j5uqGxYsKiPq6tVzjUuUs5czTEHgJ',
 } as const;
+
+/** One-shot paper HYPE short — not part of the token sniper loop. */
+export const HYPE_PAPER_SHORT = {
+  symbol: 'HYPE' as const,
+  coin: 'HYPE' as const,
+  qty: 0.04,
+  leverage: 1,
+  marginType: 'isolated' as const,
+  stopLossUsd: 67.0,
+  takeProfitUsd: 63.5,
+  tickIntervalMs: 5000,
+};

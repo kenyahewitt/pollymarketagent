@@ -229,6 +229,12 @@ a:hover {
   border-color: rgba(248, 113, 113, 0.35);
 }
 
+.badge-short,
+.badge-cover {
+  color: var(--sell);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
 .table-wrap {
   overflow: auto;
   border-radius: var(--radius-sm);

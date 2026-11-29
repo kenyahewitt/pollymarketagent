@@ -143,3 +143,59 @@ export interface PreparedTicket {
   preparedAt: number;
   note: string;
 }
+
+/** Isolated paper short on Hyperliquid HYPE. Separate from the spot sniper. */
+export interface PaperHypeShortPosition {
+  id: string;
+  symbol: 'HYPE';
+  venue: 'hyperliquid';
+  side: 'short';
+  mode: 'paper';
+  qty: number;
+  entryUsd: number;
+  notionalUsd: number;
+  marginUsd: number;
+  leverage: 1;
+  marginType: 'isolated';
+  stopLossUsd: number;
+  takeProfitUsd: number;
+  openedAt: number;
+}
+
+export type PaperHypeShortFillReason = 'open' | 'stop-loss' | 'take-profit' | 'manual-close';
+
+export interface PaperHypeShortFill {
+  id: string;
+  symbol: 'HYPE';
+  side: 'short' | 'cover';
+  mode: 'paper';
+  qty: number;
+  priceUsd: number;
+  sizeUsd: number;
+  marginUsd?: number;
+  pnlUsd?: number;
+  reason: PaperHypeShortFillReason;
+  timestamp: number;
+}
+
+export interface PaperHypeShortState {
+  position: PaperHypeShortPosition | null;
+  fills: PaperHypeShortFill[];
+  lastMarkUsd?: number;
+  lastMidUsd?: number;
+  lastChange24hPct?: number;
+  lastFunding?: number;
+  lastTickAt?: number;
+  lastError?: string;
+}
+
+export interface HyperliquidMark {
+  coin: string;
+  markPx: number;
+  midPx: number | null;
+  oraclePx: number | null;
+  prevDayPx: number | null;
+  change24hPct: number | null;
+  funding: number | null;
+  timestamp: number;
+}

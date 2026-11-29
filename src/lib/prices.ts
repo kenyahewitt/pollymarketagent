@@ -1,5 +1,5 @@
-import { DEXSCREENER_API, JUPITER_PRICE_API } from './constants';
-import type { ChainId, PriceTick, TokenWatch } from '../types';
+import { DEXSCREENER_API, HYPERLIQUID_INFO_API, JUPITER_PRICE_API } from './constants';
+import type { ChainId, HyperliquidMark, PriceTick, TokenWatch } from '../types';
 
 interface DexPair {
   chainId?: string;
@@ -137,4 +137,59 @@ export async function fetchWatchlistPrices(
     }),
   );
   return results;
+}
+
+interface HyperliquidMeta {
+  universe?: { name?: string }[];
+}
+
+interface HyperliquidAssetCtx {
+  markPx?: string;
+  midPx?: string;
+  oraclePx?: string;
+  prevDayPx?: string;
+  funding?: string;
+}
+
+/**
+ * Live Hyperliquid mark for a perp coin (default HYPE).
+ * Public info API; CORS is open. Not used by the MCCAT/CCAT/LOOPS sniper loop.
+ */
+export async function fetchHyperliquidMark(coin = 'HYPE'): Promise<HyperliquidMark> {
+  const res = await fetch(HYPERLIQUID_INFO_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'metaAndAssetCtxs' }),
+  });
+  if (!res.ok) {
+    throw new Error(`Hyperliquid info HTTP ${res.status}`);
+  }
+  const data = (await res.json()) as [HyperliquidMeta, HyperliquidAssetCtx[]];
+  const universe = data?.[0]?.universe || [];
+  const ctxs = data?.[1] || [];
+  const idx = universe.findIndex((u) => (u.name || '').toUpperCase() === coin.toUpperCase());
+  if (idx < 0 || !ctxs[idx]) {
+    throw new Error(`Hyperliquid has no ${coin} market`);
+  }
+  const ctx = ctxs[idx];
+  const markPx = Number(ctx.markPx);
+  if (!Number.isFinite(markPx) || markPx <= 0) {
+    throw new Error(`Hyperliquid ${coin} mark is unavailable`);
+  }
+  const midPx = ctx.midPx != null ? Number(ctx.midPx) : null;
+  const oraclePx = ctx.oraclePx != null ? Number(ctx.oraclePx) : null;
+  const prevDayPx = ctx.prevDayPx != null ? Number(ctx.prevDayPx) : null;
+  const funding = ctx.funding != null ? Number(ctx.funding) : null;
+  const change24hPct =
+    prevDayPx && prevDayPx > 0 ? ((markPx - prevDayPx) / prevDayPx) * 100 : null;
+  return {
+    coin: coin.toUpperCase(),
+    markPx,
+    midPx: midPx != null && Number.isFinite(midPx) ? midPx : null,
+    oraclePx: oraclePx != null && Number.isFinite(oraclePx) ? oraclePx : null,
+    prevDayPx: prevDayPx != null && Number.isFinite(prevDayPx) ? prevDayPx : null,
+    change24hPct: change24hPct != null && Number.isFinite(change24hPct) ? change24hPct : null,
+    funding: funding != null && Number.isFinite(funding) ? funding : null,
+    timestamp: Date.now(),
+  };
 }
