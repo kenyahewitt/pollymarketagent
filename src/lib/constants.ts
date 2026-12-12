@@ -77,14 +77,7 @@ export const STORAGE_KEYS = {
   hypeShort: 'pma_hype_short_v1',
 } as const;
 
-export const LIVE_MODE_NOTE =
-  'Live mode signs with a server-held AGENT_PRIVATE_KEY (never asked in the UI). Paper mode uses a deterministic demo agent address generated client-side.';
-
-/** Live agent deposit addresses (public only). Keys stay offline in .agent-secrets. */
-export const LIVE_AGENT_DEPOSITS = {
-  evm: '0xe32e038ee1CaDEFf02aEa9b07514C96C8B50B6D4',
-  solana: 'of15UnUnsriKG1j5uqGxYsKiPq6tVzjUuUs5czTEHgJ',
-} as const;
+export const LIVE_MODE_NOTE = 'Non-custodial: live trades are signed by the user\'s own wallet.';
 
 /** One-shot paper HYPE short — not part of the token sniper loop. */
 export const HYPE_PAPER_SHORT = {

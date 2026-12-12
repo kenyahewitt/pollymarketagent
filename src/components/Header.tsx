@@ -83,8 +83,7 @@ export function Header({
         </div>
       )}
       <p className="muted" style={{ margin: '0.85rem 0 0', fontSize: '0.85rem' }}>
-        {APP_NAME} never asks for seed phrases or private keys. Agent deposits use a dedicated address;
-        live signing stays server-side via <code className="mono">AGENT_PRIVATE_KEY</code>.
+        {APP_NAME} never asks for seed phrases or private keys. Non-custodial: you sign every live trade in your own wallet, and no deposit addresses are held by the site.
       </p>
     </header>
   );

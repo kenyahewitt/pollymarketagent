@@ -13,7 +13,7 @@ import type {
   PreparedTicket,
 } from '../types';
 
-export function PolymarketPanel() {
+export function PolymarketPanel({ onSelect }: { onSelect?: (m: PolymarketMarket | null) => void } = {}) {
   const [markets, setMarkets] = useState<PolymarketMarket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +41,8 @@ export function PolymarketPanel() {
   useEffect(() => {
     void loadMarkets();
   }, [loadMarkets]);
+
+  useEffect(() => { onSelect?.(selected); }, [selected, onSelect]);
 
   useEffect(() => {
     if (!selected) {

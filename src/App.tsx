@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { AgentFundPanel } from './components/AgentFundPanel';
 import { FlowSteps } from './components/FlowSteps';
 import { Header } from './components/Header';
@@ -11,7 +11,10 @@ import { useSniper } from './hooks/useSniper';
 import { useWallet } from './hooks/useWallet';
 import { useHypePaperShort } from './hooks/useHypePaperShort';
 import { useWatchlist } from './hooks/useWatchlist';
-import { getOrCreateAgentWallet } from './lib/agentWallet';
+import { FundsPanel } from './components/FundsPanel';
+import { SwapPanel } from './components/SwapPanel';
+import { PolyTradePanel } from './components/PolyTradePanel';
+import type { PolymarketMarket } from './types';
 
 export default function App() {
   const [mode, setMode] = useState<'sniper' | 'polymarket'>('sniper');
@@ -19,7 +22,7 @@ export default function App() {
   const { watchlist, addToken, removeToken } = useWatchlist();
   const sniper = useSniper(watchlist);
   const hype = useHypePaperShort();
-  const agent = useMemo(() => getOrCreateAgentWallet(), []);
+  const [polyMarket, setPolyMarket] = useState<PolymarketMarket | null>(null);
 
   const connected = !!(wallet.evmAddress || wallet.solanaAddress);
   // Paper mode: allow activate after connect OR after funding demo balance interaction
@@ -82,11 +85,13 @@ export default function App() {
               </div>
             </section>
             <AgentFundPanel
-              agent={agent}
               paperBalance={sniper.state.paperBalanceUsd}
               onFundPaper={sniper.fundPaper}
             />
           </div>
+
+          <FundsPanel evmAddress={wallet.evmAddress} solanaAddress={wallet.solanaAddress} />
+          <SwapPanel evmAddress={wallet.evmAddress} solanaAddress={wallet.solanaAddress} />
 
           <SniperControls
             state={sniper.state}
@@ -123,14 +128,17 @@ export default function App() {
           )}
         </div>
       ) : (
-        <PolymarketPanel />
+        <div className="stack" style={{ gap: '1rem' }}>
+          <PolymarketPanel onSelect={setPolyMarket} />
+          <PolyTradePanel market={polyMarket} evmAddress={wallet.evmAddress} />
+        </div>
       )}
 
       <footer
         className="dim"
         style={{ marginTop: '2rem', fontSize: '0.8rem', textAlign: 'center' }}
       >
-        PollyMarketAgent · paper/simulate by default · not financial advice ·{' '}
+        PollyMarketAgent · non-custodial: you sign every trade · not financial advice ·{' '}
         pollymarketagent.store
       </footer>
     </div>
