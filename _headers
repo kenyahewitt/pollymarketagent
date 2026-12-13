@@ -1,0 +1,9 @@
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://lite-api.jup.ag https://api.jup.ag https://aggregator-api.kyberswap.com https://polymarket.com https://gamma-api.polymarket.com https://clob.polymarket.com https://api.dexscreener.com https://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+/config.json
+  Cache-Control: no-cache
