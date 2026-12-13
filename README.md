@@ -1,4 +1,4 @@
-> December 12, 2026 release: deployed on GitHub Pages, not Netlify. See [RELEASE_NOTES.md](RELEASE_NOTES.md). The optional vault and fees are unconfigured. Direct wallet swaps are available for user review; Polymarket is research-only while its V1 integration is retired. No operator wallet receives deposits.
+> December 12, 2026 release: custom domain hosted by the `pollymarketagent` Netlify project in team `kenyahewitt`; GitHub Pages is a retained mirror. See [RELEASE_NOTES.md](RELEASE_NOTES.md). The optional vault and fees are unconfigured. Direct wallet swaps are available for user review; Polymarket is research-only while its V1 integration is retired. No operator wallet receives deposits.
 
 # PollyMarketAgent
 
