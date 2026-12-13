@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from './tradeSafety';
+
 export interface PolyContracts {
   collateral: `0x${string}`;
   collateralSymbol: string;
@@ -18,7 +20,7 @@ let cached: AppConfig | null = null;
 
 export async function loadConfig(): Promise<AppConfig> {
   if (cached) return cached;
-  const res = await fetch('/config.json', { cache: 'no-store' });
+  const res = await fetchWithTimeout('/config.json', { cache: 'no-store' });
   if (!res.ok) throw new Error('config.json missing');
   const c = (await res.json()) as AppConfig;
   // Hard cap the platform fee at 1% so a typo can never overcharge users.

@@ -62,7 +62,15 @@ export async function wallet(id: number): Promise<{ wc: WalletClient; pc: Public
 
 export function readClient(id: number): PublicClient {
   const cfg = EVM_CHAINS[id];
-  return createPublicClient({ chain: cfg.chain, transport: window.ethereum ? custom(window.ethereum) : http() }) as PublicClient;
+  if (!cfg) throw new Error('Unsupported chain');
+  return createPublicClient({ chain: cfg.chain, transport: http(undefined, { timeout: 12000, retryCount: 0 }) }) as PublicClient;
+}
+
+export async function assertWalletContext(id: number, account: string) {
+  const accounts = await provider().request({ method: 'eth_accounts' }) as string[];
+  if ((await currentChainId()) !== id || accounts[0]?.toLowerCase() !== account.toLowerCase()) {
+    throw new Error('Wallet account or network changed. Review again before signing.');
+  }
 }
 
 export const ERC20_ABI = [
@@ -78,8 +86,10 @@ export async function ensureAllowance(id: number, token: `0x${string}`, spender:
   const { wc, pc, account } = await wallet(id);
   const cur = (await pc.readContract({ address: token, abi: ERC20_ABI, functionName: 'allowance', args: [account, spender] })) as bigint;
   if (cur >= amount) return;
+  await assertWalletContext(id, account);
   const hash = await wc.writeContract({ account, chain: EVM_CHAINS[id].chain, address: token, abi: ERC20_ABI, functionName: 'approve', args: [spender, amount] });
-  await pc.waitForTransactionReceipt({ hash });
+  const receipt = await pc.waitForTransactionReceipt({ hash, timeout: 120000 });
+  if (receipt.status !== 'success') throw new Error('Token approval reverted');
 }
 
 export function explorerTx(id: number, hash: string) {

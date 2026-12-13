@@ -61,8 +61,8 @@ npm run dev     # local UI
 
 - [x] Connect → Fund → Activate flow UI
 - [x] No seed / private key prompts
-- [x] Deterministic paper agent deposit addresses
-- [x] Live mode documented as server `AGENT_PRIVATE_KEY`
+- [x] Removed paper agent deposit addresses; simulated balances only
+- [x] User wallet signatures for direct swaps; no operator signer
 - [x] Sniper buy/sell with momentum / mean-reversion
 - [x] Max 20 trades / 15 minutes
 - [x] Kill switch, max order, max session loss

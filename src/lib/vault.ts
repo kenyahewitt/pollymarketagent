@@ -1,4 +1,5 @@
-import { parseUnits, type Abi } from 'viem';
+import { type Abi } from 'viem';
+import { atomicAmount } from './tradeSafety';
 import artifact from './vaultArtifact.json';
 import { ERC20_ABI, EVM_CHAINS, ensureAllowance, readClient, wallet } from './evm';
 
@@ -29,7 +30,7 @@ export async function walletBalance(chainId: number, user: `0x${string}`, token:
 
 export async function vaultDeposit(chainId: number, vault: `0x${string}`, token: `0x${string}` | null, amount: string, decimals: number) {
   const { wc, pc, account } = await wallet(chainId);
-  const value = parseUnits(amount, decimals);
+  const value = atomicAmount(amount, decimals);
   if (value <= 0n) throw new Error('Enter an amount');
   let hash: `0x${string}`;
   if (!token) {
@@ -48,7 +49,7 @@ export async function vaultWithdraw(chainId: number, vault: `0x${string}`, token
   const chain = EVM_CHAINS[chainId].chain;
   const hash = amount === 'all'
     ? await wc.writeContract({ account, chain, address: vault, abi: VAULT_ABI, functionName: 'withdrawAll', args: [token ?? ZERO] })
-    : await wc.writeContract({ account, chain, address: vault, abi: VAULT_ABI, functionName: 'withdraw', args: [token ?? ZERO, parseUnits(amount, decimals)] });
+    : await wc.writeContract({ account, chain, address: vault, abi: VAULT_ABI, functionName: 'withdraw', args: [token ?? ZERO, atomicAmount(amount, decimals)] });
   const r = await pc.waitForTransactionReceipt({ hash });
   if (r.status !== 'success') throw new Error('Withdraw reverted');
   return hash;

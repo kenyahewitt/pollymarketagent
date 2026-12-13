@@ -44,6 +44,9 @@ export default function App() {
         <div className="stack" style={{ gap: '1rem' }}>
           <FlowSteps connected={connected} funded={funded} active={sniper.state.active} />
 
+          <FundsPanel evmAddress={wallet.evmAddress} solanaAddress={wallet.solanaAddress} />
+          <SwapPanel evmAddress={wallet.evmAddress} solanaAddress={wallet.solanaAddress} />
+
           <HypeShortCard
             markUsd={hype.markUsd}
             change24hPct={hype.state.lastChange24hPct}
@@ -89,9 +92,6 @@ export default function App() {
               onFundPaper={sniper.fundPaper}
             />
           </div>
-
-          <FundsPanel evmAddress={wallet.evmAddress} solanaAddress={wallet.solanaAddress} />
-          <SwapPanel evmAddress={wallet.evmAddress} solanaAddress={wallet.solanaAddress} />
 
           <SniperControls
             state={sniper.state}

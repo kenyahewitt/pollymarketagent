@@ -1,3 +1,5 @@
+> December 12, 2026 release: deployed on GitHub Pages, not Netlify. See [RELEASE_NOTES.md](RELEASE_NOTES.md). The optional vault and fees are unconfigured. Direct wallet swaps are available for user review; Polymarket is research-only while its V1 integration is retired. No operator wallet receives deposits.
+
 # PollyMarketAgent
 
 Multi-mode trading agent for **pollymarketagent.store**:
@@ -22,8 +24,8 @@ npm run preview
 ## Security model
 
 - The UI **never** asks for seed phrases or private keys.
-- Paper mode generates a **deterministic demo agent deposit address** client-side (localStorage-backed seed).
-- Live mode (future / server) signs with **`AGENT_PRIVATE_KEY`** from server environment only — never `VITE_*`.
+- Paper mode uses a labeled simulated balance. It creates no deposit address or wallet seed.
+- Live swaps request signatures from the user’s connected wallet. This static release has no server signer or stored operator key.
 - Hard rate limit: **max 20 trades per 15 minutes** (enforced in `src/lib/rateLimit.ts` + sniper engine).
 - Kill switch, max order size, max session loss.
 
@@ -68,7 +70,7 @@ See `docs/hyperliquid-live-backend-plan.md` for a plan-only note on a future liv
 1. Push this repo (or connect the folder) to Netlify.
 2. Build command: `npm run build` · Publish directory: `dist` (see `netlify.toml`).
 3. Domain: add **pollymarketagent.store** in Netlify → Domain management → Add custom domain → follow DNS (apex + `www` if desired).
-4. Copy `.env.example` → set any `VITE_*` overrides in Netlify env (optional). Server-only secrets like `AGENT_PRIVATE_KEY` must **not** use the `VITE_` prefix.
+4. Runtime public settings are in `public/config.json`. Keep fee receivers and vault addresses empty until the owner configures them. Never put credentials or wallet secrets in public config or `VITE_*` variables.
 
 SPA fallback is configured via `[[redirects]]` → `/index.html`.
 

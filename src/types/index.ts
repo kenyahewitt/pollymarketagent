@@ -89,14 +89,6 @@ export interface WalletState {
   error: string | null;
 }
 
-export interface AgentWallet {
-  /** Deterministic demo deposit address for paper mode (client-side). */
-  paperEvmAddress: string;
-  paperSolanaAddress: string;
-  /** Live mode uses server env AGENT_PRIVATE_KEY — never exposed to UI. */
-  liveNote: string;
-}
-
 export interface PolymarketMarket {
   id: string;
   question: string;

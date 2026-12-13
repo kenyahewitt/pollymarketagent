@@ -23,9 +23,12 @@ export function FundsPanel({ evmAddress, solanaAddress }: Props) {
   const vault = cfg?.vaults?.[String(chainId)];
   const vaultLive = isEvmAddr(vault);
   const token = isEvmAddr(tokenInput) ? tokenInput : null;
+  const validToken = !tokenInput || isEvmAddr(tokenInput);
 
   const refresh = useCallback(async () => {
     if (!evmAddress || !isEvmAddr(evmAddress)) return;
+    setWalBal(null); setVltBal(null);
+    if (!validToken) { setMsg({ ok: false, text: 'Enter a valid token address or leave it empty for the native coin.' }); return; }
     try {
       const m = await tokenMeta(chainId, token);
       setMeta(m);
@@ -34,7 +37,7 @@ export function FundsPanel({ evmAddress, solanaAddress }: Props) {
     } catch (e) {
       setMsg({ ok: false, text: e instanceof Error ? e.message : 'Balance read failed — switch your wallet to ' + EVM_CHAINS[chainId].label });
     }
-  }, [evmAddress, chainId, token, vaultLive, vault]);
+  }, [evmAddress, chainId, token, vaultLive, vault, validToken]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -71,10 +74,10 @@ export function FundsPanel({ evmAddress, solanaAddress }: Props) {
       {evmAddress && (
         <>
           <div className="row">
-            <select className="input" value={chainId} onChange={(e) => setChainId(Number(e.target.value))}>
+            <select aria-label="Vault network" disabled={!!busy} className="input" value={chainId} onChange={(e) => setChainId(Number(e.target.value))}>
               {Object.entries(EVM_CHAINS).map(([id, c]) => <option key={id} value={id}>{c.label}</option>)}
             </select>
-            <input className="input mono" placeholder={`Token address (empty = ${EVM_CHAINS[chainId].native})`} value={tokenInput} onChange={(e) => setTokenInput(e.target.value.trim())} style={{ flex: 1, minWidth: 220 }} />
+            <input aria-label="Vault token address" disabled={!!busy} className="input mono" placeholder={`Token address (empty = ${EVM_CHAINS[chainId].native})`} value={tokenInput} onChange={(e) => setTokenInput(e.target.value.trim())} style={{ flex: 1, minWidth: 220 }} />
           </div>
           <div className="grid-2">
             <div className="panel panel-pad"><div className="label">In your wallet</div><div className="mono" style={{ fontSize: '1.2rem' }}>{f(walBal)} {meta.symbol}</div></div>
@@ -82,10 +85,10 @@ export function FundsPanel({ evmAddress, solanaAddress }: Props) {
           </div>
           {vaultLive ? (
             <div className="row">
-              <input className="input mono" placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} style={{ width: 160 }} />
-              <button className="btn btn-primary" disabled={!!busy || !amount} onClick={() => run('Deposit', () => vaultDeposit(chainId, vault as `0x${string}`, token, amount, meta.decimals))}>{busy === 'Deposit' ? 'Confirm in wallet…' : 'Deposit'}</button>
-              <button className="btn" disabled={!!busy || !amount} onClick={() => run('Withdraw', () => vaultWithdraw(chainId, vault as `0x${string}`, token, amount, meta.decimals))}>{busy === 'Withdraw' ? 'Confirm in wallet…' : 'Withdraw'}</button>
-              <button className="btn" disabled={!!busy || !vltBal} onClick={() => run('Withdraw all', () => vaultWithdraw(chainId, vault as `0x${string}`, token, 'all', meta.decimals))}>Withdraw all</button>
+              <input aria-label="Vault amount" disabled={!!busy} className="input mono" placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} style={{ width: 160 }} />
+              <button className="btn btn-primary" disabled={!!busy || !amount || !validToken} onClick={() => run('Deposit', () => vaultDeposit(chainId, vault as `0x${string}`, token, amount, meta.decimals))}>{busy === 'Deposit' ? 'Confirm in wallet…' : 'Deposit'}</button>
+              <button className="btn" disabled={!!busy || !amount || !validToken} onClick={() => run('Withdraw', () => vaultWithdraw(chainId, vault as `0x${string}`, token, amount, meta.decimals))}>{busy === 'Withdraw' ? 'Confirm in wallet…' : 'Withdraw'}</button>
+              <button className="btn" disabled={!!busy || !vltBal || !validToken} onClick={() => run('Withdraw all', () => vaultWithdraw(chainId, vault as `0x${string}`, token, 'all', meta.decimals))}>Withdraw all</button>
             </div>
           ) : (
             <p className="muted" style={{ margin: 0 }}>The vault is optional. You can trade straight from your wallet without depositing anything.</p>
@@ -99,7 +102,12 @@ export function FundsPanel({ evmAddress, solanaAddress }: Props) {
       <details open={showOwner} onToggle={(e) => setShowOwner((e.target as HTMLDetailsElement).open)}>
         <summary className="muted" style={{ cursor: 'pointer' }}>Site owner: deploy the vault</summary>
         <p className="muted">Deploys PolyVault from your connected wallet on {EVM_CHAINS[chainId].label}. The contract has no owner, so deploying gives you no control over user funds. Put the printed address into <code className="mono">config.json → vaults → {chainId}</code>.</p>
-        <button className="btn" disabled={!!busy || !evmAddress} onClick={() => run('Deploy vault', async () => { const a = await deployVault(chainId); setMsg({ ok: true, text: `Vault deployed at ${a}` }); return a; })}>Deploy PolyVault on {EVM_CHAINS[chainId].label}</button>
+        <button className="btn" disabled={!!busy || !evmAddress} onClick={async () => {
+          setBusy('Deploy vault'); setMsg(null);
+          try { const address = await deployVault(chainId); setMsg({ ok: true, text: `Vault deployed at ${address}` }); }
+          catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message.split('\n')[0] : 'Deployment failed' }); }
+          finally { setBusy(null); }
+        }}>Deploy PolyVault on {EVM_CHAINS[chainId].label}</button>
       </details>
     </section>
   );

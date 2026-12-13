@@ -2,3 +2,9 @@
 .env*
 dist
 node_modules
+.DS_Store
+*.log
+*.local
+.vite
+agent-secrets/
+clob_creds.json

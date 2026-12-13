@@ -7,8 +7,8 @@ interface Props {
 export function FlowSteps({ connected, funded, active }: Props) {
   const steps = [
     { n: 1, label: 'Connect wallet', done: connected },
-    { n: 2, label: 'Fund agent wallet', done: funded },
-    { n: 3, label: 'Activate auto sniper', done: active },
+    { n: 2, label: 'Add practice funds', done: funded },
+    { n: 3, label: 'Activate paper sniper', done: active },
   ];
 
   return (
